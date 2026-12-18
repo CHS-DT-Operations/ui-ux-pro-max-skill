@@ -1,0 +1,19 @@
+name: CodeMender Manual Remediation
+
+on:
+  workflow_dispatch:
+    inputs:
+      finding_id:
+        description: "Specific Finding ID or prefix to fix (leave blank for all CRITICAL/HIGH)"
+        required: false
+        type: string
+        default: ""
+
+jobs:
+  remediate:
+    uses: CHS-CSRM/.github/.github/workflows/codemender-remediate.yml@main
+    with:
+      finding_id: ${{ inputs.finding_id }}
+      codemender_model: 'gemini-3.8-flash-cyber'
+      include_powershell_and_shell: true
+    secrets: inherit
