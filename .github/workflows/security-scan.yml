@@ -1,0 +1,36 @@
+name: Security Scan (CodeMender + Gitleaks)
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+  workflow_dispatch:
+    inputs:
+      deep_scan:
+        description: "Run exhaustive concurrent file-by-file Deep Scan"
+        required: false
+        default: false
+        type: boolean
+      send_email:
+        description: "Send immediate email report for this manual run"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    uses: CHS-CSRM/.github/.github/workflows/codemender-scan.yml@main
+    with:
+      codemender_model: 'gemini-3.8-flash-cyber'
+      codemender_fail_on: ''
+      include_powershell_and_shell: true
+      deep_scan: ${{ inputs.deep_scan == true }}
+      secret_scan_fail: false
+      auto_remediate: false
+      send_email: ${{ inputs.send_email == true }}
+    secrets: inherit
